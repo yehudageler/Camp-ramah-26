@@ -6,7 +6,7 @@ const SECTIONS = [
   { id: 'community', label: 'קהילה', icon: '👥' },
   { id: 'confessions', label: 'וידויים', icon: '🤫' },
   // { id: 'packing', label: 'רשימת ציוד', icon: '🎒' },
-  { id: 'memes', label: 'פינת המימים', icon: '🎭' },
+  // { id: 'memes', label: 'פינת המימים', icon: '🎭' },
   // { id: 'laya-tip', label: 'כרטיס לאיה', icon: '💳' },
   // { id: 'newspaper', label: 'העיתון', icon: '🗞️' },
   { id: 'suggestions', label: 'הצעות לאתר', icon: '💡' }

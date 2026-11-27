@@ -231,7 +231,7 @@ export default function App() {
             />
           </div>
 
-          <div id="memes" style={{ scrollMarginTop: '15px' }}>
+          {/* <div id="memes" style={{ scrollMarginTop: '15px' }}>
             <MemesCorner
               currentUser={currentUser}
               isAdmin={isAdmin}
@@ -241,7 +241,7 @@ export default function App() {
               onDeleteMeme={handleDeleteMeme}
               onToggleLike={handleToggleMemeLike}
             />
-          </div>
+          </div> */}
 
           {/* <div id="newspaper" style={{ scrollMarginTop: '60px' }}>
             <CampNewspaper
