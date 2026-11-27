@@ -206,6 +206,111 @@ const supabaseService = {
     return data;
   },
 
+  // ── Confessions ─────────────────────────────────
+  async loadConfessions() {
+    const { data, error } = await supabase
+      .from("confessions_public")
+      .select("*")
+      .order("created_at", { ascending: false });
+    if (error) throw error;
+    return data || [];
+  },
+
+  async insertConfession(userId, text) {
+    const { data, error } = await supabase
+      .from("confessions")
+      .insert({ user_id: userId, text })
+      .select("num, id, text, reactions, created_at")
+      .single();
+    if (error) throw error;
+    return data;
+  },
+
+  async toggleConfessionReaction(confessionId, emoji, userId) {
+    // 1. Read current reactions
+    const { data: confession, error: fetchErr } = await supabase
+      .from("confessions")
+      .select("reactions")
+      .eq("id", confessionId)
+      .single();
+    if (fetchErr) throw fetchErr;
+
+    const reactions = confession.reactions && typeof confession.reactions === 'object'
+      ? { ...confession.reactions }
+      : {};
+
+    let users = Array.isArray(reactions[emoji]) ? [...reactions[emoji]] : [];
+    if (users.includes(userId)) {
+      users = users.filter(id => id !== userId);
+    } else {
+      users.push(userId);
+    }
+    reactions[emoji] = users;
+
+    // 2. Update
+    const { data, error: updateErr } = await supabase
+      .from("confessions")
+      .update({ reactions })
+      .eq("id", confessionId)
+      .select("num, id, text, reactions, created_at")
+      .single();
+    if (updateErr) throw updateErr;
+    return data;
+  },
+
+  async deleteConfession(confessionId) {
+    const { error } = await supabase.from("confessions").delete().eq("id", confessionId);
+    if (error) throw error;
+  },
+
+  async loadPendingConfessions() {
+    const { data, error } = await supabase
+      .from("confessions")
+      .select("num, id, text, reactions, created_at, approved")
+      .eq("approved", false)
+      .order("created_at", { ascending: true });
+    if (error) throw error;
+    return data || [];
+  },
+
+  async approveConfession(confessionId) {
+    const { data, error } = await supabase
+      .from("confessions")
+      .update({ approved: true })
+      .eq("id", confessionId)
+      .select("num, id, text, reactions, created_at")
+      .single();
+    if (error) throw error;
+    return data;
+  },
+
+  async loadConfessionComments() {
+    const { data, error } = await supabase
+      .from("confession_comments_public")
+      .select("*")
+      .order("created_at", { ascending: true });
+    if (error) throw error;
+    return data || [];
+  },
+
+  async insertConfessionComment(confessionId, userId, text) {
+    const { data, error } = await supabase
+      .from("confession_comments")
+      .insert({ confession_id: confessionId, user_id: userId, text })
+      .select("id, confession_id, text, created_at")
+      .single();
+    if (error) throw error;
+    return data;
+  },
+
+  async deleteConfessionComment(commentId) {
+    const { error } = await supabase
+      .from("confession_comments")
+      .delete()
+      .eq("id", commentId);
+    if (error) throw error;
+  },
+
   // ── Storage ──────────────────────────────────────
   async uploadFile(bucket, fileName, file) {
     const { error } = await supabase.storage.from(bucket).upload(fileName, file);
@@ -393,6 +498,112 @@ const localService = {
     });
     localStorage.setItem("ramah_memes", JSON.stringify(updated));
     return updatedMeme;
+  },
+
+  // ── Confessions ─────────────────────────────────
+  async loadConfessions() {
+    const stored = localStorage.getItem("ramah_confessions");
+    const list = stored ? JSON.parse(stored) : [];
+    // Backward compatibility: confessions without approved field are considered approved
+    return list.filter(c => c.approved !== false);
+  },
+
+  async insertConfession(userId, text) {
+    const stored = localStorage.getItem("ramah_confessions");
+    const confessions = stored ? JSON.parse(stored) : [];
+    const maxNum = confessions.reduce((max, c) => Math.max(max, c.num || 0), 0);
+    const confession = {
+      id: crypto.randomUUID?.() || Date.now().toString(),
+      num: maxNum + 1,
+      text,
+      approved: false,
+      reactions: {},
+      created_at: new Date().toISOString()
+    };
+    confessions.unshift(confession);
+    localStorage.setItem("ramah_confessions", JSON.stringify(confessions));
+    return confession;
+  },
+
+  async toggleConfessionReaction(confessionId, emoji, userId) {
+    const stored = localStorage.getItem("ramah_confessions");
+    const confessions = stored ? JSON.parse(stored) : [];
+    let updatedConfession = null;
+    const updated = confessions.map(c => {
+      if (c.id === confessionId) {
+        const reactions = c.reactions && typeof c.reactions === 'object'
+          ? { ...c.reactions }
+          : {};
+        let users = Array.isArray(reactions[emoji]) ? [...reactions[emoji]] : [];
+        if (users.includes(userId)) {
+          users = users.filter(id => id !== userId);
+        } else {
+          users.push(userId);
+        }
+        reactions[emoji] = users;
+        updatedConfession = { ...c, reactions };
+        return updatedConfession;
+      }
+      return c;
+    });
+    localStorage.setItem("ramah_confessions", JSON.stringify(updated));
+    return updatedConfession;
+  },
+
+  async deleteConfession(confessionId) {
+    const stored = localStorage.getItem("ramah_confessions");
+    const confessions = stored ? JSON.parse(stored) : [];
+    const updated = confessions.filter(c => c.id !== confessionId);
+    localStorage.setItem("ramah_confessions", JSON.stringify(updated));
+  },
+
+  async loadPendingConfessions() {
+    const stored = localStorage.getItem("ramah_confessions");
+    const confessions = stored ? JSON.parse(stored) : [];
+    return confessions
+      .filter(c => c.approved === false)
+      .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+  },
+
+  async approveConfession(confessionId) {
+    const stored = localStorage.getItem("ramah_confessions");
+    const confessions = stored ? JSON.parse(stored) : [];
+    let approvedConf = null;
+    const updated = confessions.map(c => {
+      if (c.id === confessionId) {
+        approvedConf = { ...c, approved: true };
+        return approvedConf;
+      }
+      return c;
+    });
+    localStorage.setItem("ramah_confessions", JSON.stringify(updated));
+    return approvedConf;
+  },
+
+  async loadConfessionComments() {
+    const stored = localStorage.getItem("ramah_confession_comments");
+    return stored ? JSON.parse(stored) : [];
+  },
+
+  async insertConfessionComment(confessionId, userId, text) {
+    const comment = {
+      id: crypto.randomUUID?.() || Date.now().toString(),
+      confession_id: confessionId,
+      text,
+      created_at: new Date().toISOString()
+    };
+    const stored = localStorage.getItem("ramah_confession_comments");
+    const comments = stored ? JSON.parse(stored) : [];
+    comments.push(comment);
+    localStorage.setItem("ramah_confession_comments", JSON.stringify(comments));
+    return comment;
+  },
+
+  async deleteConfessionComment(commentId) {
+    const stored = localStorage.getItem("ramah_confession_comments");
+    const comments = stored ? JSON.parse(stored) : [];
+    const filtered = comments.filter(c => c.id !== commentId);
+    localStorage.setItem("ramah_confession_comments", JSON.stringify(filtered));
   },
 
   // ── Storage ──────────────────────────────────────

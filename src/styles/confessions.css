@@ -1,75 +1,235 @@
 /* ==========================================
-   CONFESSIONS CORNER
+   CONFESSIONS CORNER – Dark Theme + Sticky Notes
    ========================================== */
+
+/* ── CSS Custom Properties (scoped) ── */
 .confessions-section {
-  background: var(--white-card);
-  border-radius: var(--radius-lg);
-  padding: 2.5rem;
-  box-shadow: var(--shadow-soft);
-  margin-bottom: 2.5rem;
-  border: 1.5px solid rgba(230, 81, 0, 0.18);
+  --conf-bg-start: #1a1625;
+  --conf-bg-end: #2d1b4e;
+  --conf-accent: #e94560;
+  --conf-text-primary: #f1f5f9;
+  --conf-text-secondary: #94a3b8;
+  --conf-glass-bg: rgba(255, 255, 255, 0.06);
+  --conf-glass-border: rgba(255, 255, 255, 0.1);
 }
 
+.confessions-section {
+  position: relative;
+  background: linear-gradient(135deg, var(--conf-bg-start), var(--conf-bg-end));
+  border-radius: var(--radius-lg);
+  padding: 2.5rem;
+  margin-bottom: 2.5rem;
+  overflow: hidden;
+  border: 1.5px solid rgba(233, 69, 96, 0.2);
+  box-shadow: 0 8px 32px rgba(26, 22, 37, 0.3);
+}
+
+/* ── Background decorative dots ── */
+.confessions-bg-dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 24px 24px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.confessions-section > *:not(.confessions-bg-dots) {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Header ── */
 .confessions-header {
   display: flex;
   align-items: center;
   gap: 1rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 2rem;
 }
 
 .confessions-header-icon {
-  font-size: 2.5rem;
+  font-size: 2.8rem;
+  filter: drop-shadow(0 0 12px rgba(233, 69, 96, 0.4));
+  animation: conf-float 3s ease-in-out infinite;
+}
+
+@keyframes conf-float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(5deg); }
 }
 
 .confessions-title {
-  color: var(--campfire-amber);
+  color: var(--conf-text-primary);
   margin: 0;
   font-family: 'Fredoka', cursive;
+  font-size: 1.6rem;
+  text-shadow: 0 2px 12px rgba(233, 69, 96, 0.25);
 }
 
 .confessions-subtitle {
-  color: var(--text-muted);
-  margin: 0;
+  color: var(--conf-text-secondary);
+  margin: 0.2rem 0 0;
+  font-size: 0.95rem;
 }
 
+.confessions-counter {
+  margin-inline-start: auto;
+  background: var(--conf-glass-bg);
+  border: 1px solid var(--conf-glass-border);
+  color: var(--conf-text-secondary);
+  padding: 0.4rem 0.9rem;
+  border-radius: 20px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  white-space: nowrap;
+}
+
+/* ── Form ── */
 .confessions-form {
+  background: var(--conf-glass-bg);
+  border: 1px solid var(--conf-glass-border);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
   margin-bottom: 2rem;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.confessions-textarea-wrapper {
+  position: relative;
+  margin-bottom: 1rem;
 }
 
 .confessions-textarea {
   width: 100%;
-  min-height: 100px;
+  min-height: 90px;
   padding: 1rem;
-  border-radius: var(--radius-md);
-  border: 2px solid #e2e8f0;
+  padding-bottom: 1.8rem;
+  border-radius: var(--radius-sm);
+  border: 2px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--conf-text-primary);
   font-family: inherit;
   font-size: 1rem;
   resize: vertical;
-  margin-bottom: 1rem;
   outline: none;
-  transition: var(--transition);
+  transition: border-color 0.3s ease;
+  line-height: 1.6;
+}
+
+.confessions-textarea::placeholder {
+  color: rgba(148, 163, 184, 0.6);
+  transition: opacity 0.5s ease;
 }
 
 .confessions-textarea:focus {
-  border-color: var(--campfire-amber);
+  border-color: var(--conf-accent);
+  box-shadow: 0 0 0 3px rgba(233, 69, 96, 0.15);
+}
+
+.confessions-char-count {
+  position: absolute;
+  bottom: 8px;
+  left: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  transition: color 0.3s ease;
+  pointer-events: none;
+}
+
+/* ── Category Picker ── */
+/* ── Google Form Banner ── */
+.confessions-google-form-banner {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 0.9rem 1.2rem;
+  border-radius: var(--radius-md);
+  margin-bottom: 1.5rem;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: conf-fadeIn 0.5s ease;
+}
+
+.banner-icon {
+  font-size: 1.5rem;
+}
+
+.banner-content {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.banner-text {
+  color: var(--conf-text-secondary);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.banner-link {
+  color: #60a5fa;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: color 0.2s ease, transform 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.banner-link:hover {
+  color: #93c5fd;
+  transform: translateX(-2px);
+}
+
+/* ── Form Actions ── */
+.confessions-form-error {
+  color: #fb7185;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.6rem;
+  animation: conf-shake 0.4s ease;
+}
+
+@keyframes conf-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-4px); }
+  40% { transform: translateX(4px); }
+  60% { transform: translateX(-2px); }
+  80% { transform: translateX(2px); }
+}
+
+.confessions-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
 }
 
 .confessions-submit-btn {
-  background: var(--campfire-amber);
+  background: var(--conf-accent);
   color: white;
   border: none;
-  padding: 0.8rem 1.5rem;
+  padding: 0.75rem 1.5rem;
   border-radius: var(--radius-md);
-  font-weight: bold;
-  font-size: 1rem;
+  font-weight: 700;
+  font-size: 0.95rem;
+  font-family: inherit;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(230, 81, 0, 0.15);
-  transition: var(--transition);
+  box-shadow: 0 4px 16px rgba(233, 69, 96, 0.3);
+  transition: all 0.3s ease;
 }
 
 .confessions-submit-btn:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(230, 81, 0, 0.25);
+  box-shadow: 0 6px 24px rgba(233, 69, 96, 0.4);
+  filter: brightness(1.1);
 }
 
 .confessions-submit-btn:active:not(:disabled) {
@@ -77,57 +237,471 @@
 }
 
 .confessions-submit-btn:disabled {
-  opacity: 0.6;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
 .confessions-success {
-  display: inline-block;
-  margin-right: 1rem;
-  color: var(--forest-green);
-  font-weight: bold;
+  color: #4ade80;
+  font-weight: 700;
+  font-size: 0.9rem;
+  animation: conf-fadeIn 0.5s ease;
 }
 
+/* ── Filters & Sort ── */
+.confessions-filters {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+/* Filter chips removed */
+
+.confessions-sort-btns {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.sort-btn {
+  padding: 0.3rem 0.65rem;
+  border-radius: 16px;
+  border: 1px solid var(--conf-glass-border);
+  background: transparent;
+  color: var(--conf-text-secondary);
+  font-size: 0.78rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  white-space: nowrap;
+}
+
+.sort-btn:hover {
+  background: var(--conf-glass-bg);
+}
+
+.sort-btn.active {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--conf-text-primary);
+  font-weight: 600;
+}
+
+/* ── Confessions Grid (Masonry-like) ── */
 .confessions-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 1.5rem;
-  margin-top: 2rem;
+  columns: 3;
+  column-gap: 1.2rem;
 }
 
+.confession-card-wrapper {
+  break-inside: avoid;
+  margin-bottom: 1.2rem;
+  padding-top: 6px;
+  display: inline-block;
+  width: 100%;
+}
+
+/* ── Empty State ── */
+.confessions-empty {
+  column-span: all;
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--conf-text-secondary);
+}
+
+.confessions-empty-icon {
+  display: block;
+  font-size: 3rem;
+  margin-bottom: 1rem;
+  animation: conf-float 3s ease-in-out infinite;
+}
+
+.confessions-empty p {
+  font-size: 1.05rem;
+}
+
+/* ── Confession Card (Sticky Note) ── */
 .confession-card {
-  background-color: var(--white-card);
-  padding: 1.5rem;
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-soft);
-  border: 1px solid #edf2f7;
-  transition: var(--transition);
+  background: var(--card-bg, #fef9c3);
+  border-radius: 4px;
+  padding: 1.3rem 1.2rem 1rem;
+  position: relative;
+  transform: rotate(var(--card-rotation, 0deg));
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  box-shadow:
+    2px 3px 8px rgba(0, 0, 0, 0.12),
+    0 1px 2px rgba(0, 0, 0, 0.08);
+  /* Tape effect on top */
+  border-top: none;
+  animation: conf-fadeInUp 0.5s ease both;
+}
+
+.confession-card::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 50px;
+  height: 14px;
+  background: rgba(255, 255, 255, 0.45);
+  border-radius: 2px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+@keyframes conf-fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px) rotate(var(--card-rotation, 0deg));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(var(--card-rotation, 0deg));
+  }
 }
 
 @media (hover: hover) {
   .confession-card:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-md);
+    transform: rotate(0deg) translateY(-4px) scale(1.02);
+    box-shadow:
+      4px 6px 20px rgba(0, 0, 0, 0.2),
+      0 2px 4px rgba(0, 0, 0, 0.1);
+    z-index: 2;
   }
 }
 
+/* Category tag removed */
+
+/* ── Admin Delete ── */
+.confession-delete-btn {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+  font-size: 0.7rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.confession-card:hover .confession-delete-btn {
+  opacity: 1;
+}
+
+/* ── Confession Number ── */
+.confession-number {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.8rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #1e293b;
+  opacity: 0.45;
+  font-family: monospace, inherit;
+  letter-spacing: 0.5px;
+  pointer-events: none;
+}
+
+/* ── Confession Text ── */
 .confession-text {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 0.95rem;
   line-height: 1.6;
-  color: var(--text-main);
+  color: #1e293b;
   font-weight: 500;
+  word-break: break-word;
 }
 
+/* ── Reactions ── */
+.confession-reactions {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.reaction-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 16px;
+  border: 1.5px solid rgba(0, 0, 0, 0.08);
+  background: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+.reaction-btn:hover {
+  background: rgba(255, 255, 255, 0.8);
+  transform: scale(1.08);
+}
+
+.reaction-btn.active {
+  background: rgba(233, 69, 96, 0.12);
+  border-color: rgba(233, 69, 96, 0.3);
+}
+
+.reaction-btn.animating .reaction-emoji {
+  animation: conf-bounceReaction 0.4s ease;
+}
+
+@keyframes conf-bounceReaction {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.4); }
+  60% { transform: scale(0.9); }
+  100% { transform: scale(1); }
+}
+
+.reaction-emoji {
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.reaction-count {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #475569;
+}
+
+/* ── Date ── */
 .confession-date {
-  margin-top: 1.2rem;
-  font-size: 0.8rem;
-  color: var(--text-muted);
+  margin-top: 0.6rem;
+  font-size: 0.72rem;
+  color: #94a3b8;
   text-align: left;
-  border-top: 1px solid #edf2f7;
-  padding-top: 0.6rem;
 }
 
-.confessions-empty {
-  color: var(--text-muted);
+/* ── Utilities ── */
+@keyframes conf-fadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .confessions-grid {
+    columns: 2;
+  }
+}
+
+@media (max-width: 600px) {
+  .confessions-section {
+    padding: 1.5rem 1rem;
+  }
+
+  .confessions-grid {
+    columns: 1;
+  }
+
+  .confessions-header {
+    flex-wrap: wrap;
+  }
+
+  .confessions-counter {
+    margin-inline-start: 0;
+    width: 100%;
+    text-align: center;
+    margin-top: 0.5rem;
+  }
+
+  .confessions-filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .confessions-filter-chips {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 0.3rem;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .confessions-sort-btns {
+    justify-content: center;
+  }
+
+  /* Category picker styling removed */
+
+  .confessions-form-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .confessions-submit-btn {
+    width: 100%;
+  }
+
+  .confessions-success {
+    text-align: center;
+  }
+}
+
+/* ── Comments Section (Accordion Drawer) ── */
+.confession-comments-section {
+  margin-top: 1rem;
+  animation: conf-fadeIn 0.3s ease;
+  text-align: right;
+}
+
+.comments-divider {
+  height: 1px;
+  background: rgba(0, 0, 0, 0.08);
+  margin: 0.8rem 0;
+}
+
+.comments-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 200px;
+  overflow-y: auto;
+  margin-bottom: 0.8rem;
+  padding-inline-end: 4px;
+}
+
+/* Scrollbar for comments */
+.comments-list::-webkit-scrollbar {
+  width: 4px;
+}
+.comments-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+.comments-list::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 4px;
+}
+
+.no-comments-msg {
+  font-size: 0.78rem;
+  color: #64748b;
+  text-align: center;
+  margin: 0.5rem 0;
+  font-style: italic;
+}
+
+.comment-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.comment-bubble {
+  background: rgba(255, 255, 255, 0.4);
+  border-radius: 8px;
+  padding: 0.5rem 0.6rem;
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.comment-text-content {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: #1e293b;
+  font-weight: 500;
+  word-break: break-word;
+  padding-inline-end: 1rem;
+}
+
+.comment-date {
+  display: block;
+  font-size: 0.65rem;
+  color: #64748b;
+  margin-top: 0.25rem;
+  text-align: left;
+}
+
+.comment-item-delete-btn {
+  position: absolute;
+  top: 0.4rem;
+  left: 0.4rem;
+  border: none;
+  background: transparent;
+  color: #ef4444;
+  font-size: 0.68rem;
+  cursor: pointer;
+  padding: 2px;
+  line-height: 1;
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+
+.comment-item-delete-btn:hover {
+  opacity: 1;
+}
+
+/* Comment Form */
+.comment-form {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.comment-input {
+  flex-grow: 1;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.82rem;
+  border-radius: 6px;
+  border: 1.5px solid rgba(0, 0, 0, 0.08);
+  background: rgba(255, 255, 255, 0.7);
+  color: #1e293b;
+  outline: none;
+  font-family: inherit;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.comment-input::placeholder {
+  color: rgba(71, 85, 105, 0.55);
+}
+
+.comment-input:focus {
+  border-color: rgba(233, 69, 96, 0.4);
+  background: #ffffff;
+}
+
+.comment-submit-btn {
+  background: var(--conf-accent);
+  color: white;
+  border: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  flex-shrink: 0;
+  box-shadow: 0 1px 4px rgba(233, 69, 96, 0.2);
+}
+
+.comment-submit-btn:hover:not(:disabled) {
+  transform: scale(1.05);
+  box-shadow: 0 2px 8px rgba(233, 69, 96, 0.35);
+}
+
+.comment-submit-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.comment-error-msg {
+  color: #ef4444;
+  font-size: 0.72rem;
+  margin-top: 0.3rem;
+  font-weight: 600;
+  text-align: center;
 }

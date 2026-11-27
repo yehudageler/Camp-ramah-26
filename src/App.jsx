@@ -5,6 +5,7 @@ import { useSuggestions } from './hooks/useSuggestions';
 import { useDailyPhotos } from './hooks/useDailyPhotos';
 import { useProfiles } from './hooks/useProfiles';
 import { useMemes } from './hooks/useMemes';
+import { useConfessions } from './hooks/useConfessions';
 import AuthScreen, { AvatarSVG } from './components/AuthScreen';
 import WelcomeBanner from './components/WelcomeBanner';
 import CommunityWall from './components/CommunityWall';
@@ -49,6 +50,12 @@ export default function App() {
     memes, loadMemes, handleCreateMeme, handleDeleteMeme, handleToggleMemeLike, resetMemes
   } = useMemes();
 
+  const {
+    confessions, pendingConfessions, comments, loadConfessions, loadPendingConfessions,
+    handleSubmitConfession, handleApproveConfession, handleToggleReaction,
+    handleDeleteConfession, handleSubmitComment, handleDeleteComment, resetConfessions
+  } = useConfessions();
+
   // ── Local UI state ───────────────────────────────
   const [showAdminPanel, setShowAdminPanel] = useState(false);
   const [showProfileEdit, setShowProfileEdit] = useState(false);
@@ -58,22 +65,30 @@ export default function App() {
   useEffect(() => {
     const init = async () => {
       const user = await initAuth();
-      if (user && isSupabaseActive) {
-        // Load all data in parallel
-        await Promise.all([
-          loadProfiles(),
-          loadSuggestions(),
-          loadDailyPhotos(),
-          loadMemes()
-        ]);
-      } else if (user && !isSupabaseActive) {
-        // Local mode – load from localStorage
-        await loadSuggestions();
-        await loadDailyPhotos();
-        await loadMemes();
+      if (user) {
+        const isUserAdmin = user.email === 'geleryehuda@gmail.com';
+        if (isSupabaseActive) {
+          // Load all data in parallel
+          const promises = [
+            loadProfiles(),
+            loadSuggestions(),
+            loadDailyPhotos(),
+            loadMemes(),
+            loadConfessions()
+          ];
+          if (isUserAdmin) promises.push(loadPendingConfessions());
+          await Promise.all(promises);
+        } else if (!isSupabaseActive) {
+          // Local mode – load from localStorage
+          await loadSuggestions();
+          await loadDailyPhotos();
+          await loadMemes();
+          await loadConfessions();
+          if (isUserAdmin) await loadPendingConfessions();
 
-        const storedNewspaper = localStorage.getItem("ramah_newspaper");
-        if (storedNewspaper) setNewspaperData(JSON.parse(storedNewspaper));
+          const storedNewspaper = localStorage.getItem("ramah_newspaper");
+          if (storedNewspaper) setNewspaperData(JSON.parse(storedNewspaper));
+        }
       }
     };
     init();
@@ -82,16 +97,22 @@ export default function App() {
   // ── Handler wrappers ─────────────────────────────
   const onAuthSuccess = async (user) => {
     await handleAuthSuccess(user);
+    const isUserAdmin = user.email === 'geleryehuda@gmail.com';
     if (isSupabaseActive) {
-      await Promise.all([
+      const promises = [
         loadProfiles(),
         loadSuggestions(),
         loadDailyPhotos(),
-        loadMemes()
-      ]);
+        loadMemes(),
+        loadConfessions()
+      ];
+      if (isUserAdmin) promises.push(loadPendingConfessions());
+      await Promise.all(promises);
     } else {
       await loadSuggestions();
       await loadMemes();
+      await loadConfessions();
+      if (isUserAdmin) await loadPendingConfessions();
     }
   };
 
@@ -100,6 +121,7 @@ export default function App() {
     resetSuggestions();
     resetProfiles();
     resetMemes();
+    resetConfessions();
   };
 
   const onSaveProfile = async (profileData) => {
@@ -209,7 +231,7 @@ export default function App() {
             />
           </div>
 
-          {/* <div id="memes" style={{ scrollMarginTop: '15px' }}>
+          <div id="memes" style={{ scrollMarginTop: '15px' }}>
             <MemesCorner
               currentUser={currentUser}
               isAdmin={isAdmin}
@@ -219,7 +241,7 @@ export default function App() {
               onDeleteMeme={handleDeleteMeme}
               onToggleLike={handleToggleMemeLike}
             />
-          </div> */}
+          </div>
 
           {/* <div id="newspaper" style={{ scrollMarginTop: '60px' }}>
             <CampNewspaper
@@ -233,7 +255,19 @@ export default function App() {
             <LayaTip />
           </div>
 
-          {/* <ConfessionsCorner currentUser={currentUser} /> */}
+          <div id="confessions" style={{ scrollMarginTop: '15px' }}>
+            <ConfessionsCorner
+              currentUser={currentUser}
+              isAdmin={isAdmin}
+              confessions={confessions}
+              comments={comments}
+              onSubmitConfession={handleSubmitConfession}
+              onToggleReaction={handleToggleReaction}
+              onDeleteConfession={handleDeleteConfession}
+              onSubmitComment={handleSubmitComment}
+              onDeleteComment={handleDeleteComment}
+            />
+          </div>
 
           <section className="suggestions-section" style={{ scrollMarginTop: '15px' }}>
             <div id="birthdays" style={{ height: '100%' }}>
@@ -254,6 +288,9 @@ export default function App() {
           suggestions={suggestions}
           counselors={databaseProfiles}
           dailyPhotos={dailyPhotos}
+          pendingConfessions={pendingConfessions}
+          onApproveConfession={handleApproveConfession}
+          onDeleteConfession={handleDeleteConfession}
           onDeleteUser={handleDeleteUser}
           onDeleteSuggestion={handleDeleteSuggestion}
           onClose={() => setShowAdminPanel(false)}

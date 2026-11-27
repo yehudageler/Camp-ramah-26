@@ -20,7 +20,7 @@ if (
         detectSessionInUrl: true
       }
     });
-    isSupabaseActive = true;
+    isSupabaseActive = true; // enable Supabase mode
     console.log("Supabase client initialized successfully!");
   } catch (e) {
     console.error("Failed to initialize Supabase client:", e);
